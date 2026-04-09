@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CampHunt</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:#000;
+      color:#fff;
+    }
+    .navbar{
+      position:sticky;top:0;z-index:100;
+      background:#000;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      padding:18px 24px;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .logo{font-size:32px;font-weight:700}
+    .founder{color:rgba(255,255,255,.6);font-size:14px}
+    .hero{
+      max-width:1200px;
+      margin:30px auto;
+      padding:0 20px;
+    }
+    .hero-box{
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:28px;
+      padding:70px 30px;
+      text-align:center;
+      background:linear-gradient(135deg,rgba(255,255,255,.06),transparent);
+    }
+    .hero h1{font-size:64px;margin:0}
+    .hero p{color:rgba(255,255,255,.65);margin-top:12px}
+    .campaigns{
+      max-width:1200px;
+      margin:0 auto;
+      padding:0 20px 60px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(360px,1fr));
+      gap:24px;
+    }
+    .card{
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:24px;
+      overflow:hidden;
+      background:#050505;
+    }
+    .card img.hero-img{
+      width:100%;
+      height:220px;
+      object-fit:cover;
+      display:block;
+    }
+    .card-content{padding:22px}
+    .logo-row{
+      display:flex;align-items:center;gap:12px;margin-bottom:12px;
+    }
+    .project-logo{
+      width:44px;height:44px;border-radius:50%;object-fit:cover;
+      border:1px solid rgba(255,255,255,.15);
+    }
+    .muted{color:rgba(255,255,255,.6);margin-top:6px}
+    .desc{
+      color:rgba(255,255,255,.72);
+      margin-top:12px;
+      line-height:1.5;
+      font-size:15px;
+    }
+    .btn-row{
+      display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;
+    }
+    .btn{
+      display:inline-block;
+      padding:12px 18px;
+      border-radius:14px;
+      font-weight:bold;
+      text-decoration:none;
+      border:none;
+      cursor:pointer;
+    }
+    .btn-open{background:#fff;color:#000}
+    .btn-delete{background:#1a1a1a;color:#ff6b6b;border:1px solid rgba(255,255,255,.08)}
+    .admin{
+      max-width:760px;
+      margin:0 auto 80px;
+      padding:0 20px;
+    }
+    .panel{
+      border:1px solid rgba(255,255,255,.08);
+      background:#050505;
+      border-radius:24px;
+      padding:28px;
+    }
+    input,select,textarea,button{
+      width:100%;
+      padding:14px 16px;
+      margin-top:12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.1);
+      background:#0b0b0b;
+      color:#fff;
+      font-size:16px;
+    }
+    textarea{min-height:110px;resize:vertical}
+    .publish{background:#fff;color:#000;font-weight:bold}
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="logo">CampHunt</div>
+    <div class="founder">Founder @BitBlitzBuzz</div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-box">
+      <h1>CampHunt</h1>
+      <p>Discover Web3 campaigns, ambassador roles, NFT waitlists and jobs in one place.</p>
+    </div>
+  </section>
+
+  <section class="campaigns" id="campaigns"></section>
+
+  <section class="admin">
+    <div class="panel">
+      <h2>Private Admin Panel</h2>
+      <input id="title" placeholder="Campaign Name">
+      <select id="category">
+        <option>Short Term Campaign</option>
+        <option>Long Term Campaign</option>
+        <option>Exchange Campaign</option>
+        <option>Giveaway</option>
+        <option>NFT Waitlist</option>
+        <option>Ambassador Program</option>
+        <option>Web3 Job</option>
+      </select>
+      <input id="reward" placeholder="Reward">
+      <input id="link" placeholder="Campaign URL">
+      <input id="image" placeholder="Hero Image URL">
+      <input id="projectLogo" placeholder="Project Logo URL">
+      <textarea id="description" placeholder="Campaign Description"></textarea>
+      <button class="publish" onclick="addCampaign()">Publish Campaign</button>
+    </div>
+  </section>
+
+  <script>
+    let campaigns = JSON.parse(localStorage.getItem("camphunt_campaigns")) || [
+      {
+        title: "KotoFI Yapping",
+        category: "Long Term Campaign",
+        reward: "$100K",
+        link: "https://example.com",
+        image: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=1200&auto=format&fit=crop",
+        projectLogo: "https://images.unsplash.com/photo-1618005198919-d3d4b5a92eee?q=80&w=300&auto=format&fit=crop",
+        description: "Create original content, engage with the ecosystem and submit weekly threads for leaderboard rewards."
+      }
+    ];
+
+    function saveCampaigns(){
+      localStorage.setItem("camphunt_campaigns", JSON.stringify(campaigns));
+      renderCampaigns();
+    }
+
+    function renderCampaigns(){
+      const container = document.getElementById("campaigns");
+      container.innerHTML = campaigns.map((c,index)=>`
+        <div class="card">
+          ${c.image ? `<img class="hero-img" src="${c.image}" alt="">` : ""}
+          <div class="card-content">
+            <div class="logo-row">
+              ${c.projectLogo ? `<img class="project-logo" src="${c.projectLogo}" alt="">` : ""}
+              <div>
+                <h2 style="margin:0">${c.title}</h2>
+                <div class="muted">${c.category}</div>
+              </div>
+            </div>
+            <div style="margin-top:8px">Reward: ${c.reward}</div>
+            <div class="desc">${c.description || ""}</div>
+            <div class="btn-row">
+              <a class="btn btn-open" href="${c.link}" target="_blank">Open Campaign</a>
+              <button class="btn btn-delete" onclick="deleteCampaign(${index})">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addCampaign(){
+      const title = document.getElementById("title").value;
+      const category = document.getElementById("category").value;
+      const reward = document.getElementById("reward").value;
+      const link = document.getElementById("link").value;
+      const image = document.getElementById("image").value;
+      const projectLogo = document.getElementById("projectLogo").value;
+      const description = document.getElementById("description").value;
+
+      if(!title || !link){
+        alert("Campaign name and URL required");
+        return;
+      }
+
+      campaigns.unshift({
+        title, category, reward, link, image, projectLogo, description
+      });
+
+      saveCampaigns();
+
+      document.getElementById("title").value = "";
+      document.getElementById("reward").value = "";
+      document.getElementById("link").value = "";
+      document.getElementById("image").value = "";
+      document.getElementById("projectLogo").value = "";
+      document.getElementById("description").value = "";
+    }
+
+    function deleteCampaign(index){
+      if(confirm("Delete this campaign?")){
+        campaigns.splice(index,1);
+        saveCampaigns();
+      }
+    }
+
+    renderCampaigns();
+  </script>
+</body>
+</html>
